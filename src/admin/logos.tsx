@@ -37,13 +37,13 @@ const VARIANTS = [
 	{
 		key: "dark" as const,
 		title: "Logo for dark backgrounds",
-		help: "Light version of your logo, e.g. for dark headers, footers or dark mode.",
+		help: "Light version of your logo, e.g. for dark headers, footers or dark mode. PNG or WebP with a transparent background.",
 		bg: "dark",
 	},
 	{
 		key: "print" as const,
 		title: "Logo for print & invoices",
-		help: "Used on PDF invoices and in emails. Ideally a dark logo on white, SVG or PNG.",
+		help: "Used on PDF invoices and in emails. Ideally a dark logo on white, as PNG or WebP (the media library does not accept SVG).",
 		bg: "light",
 	},
 ];

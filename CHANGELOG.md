@@ -1,5 +1,9 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Hilfetexte im Bereich *Logos*: PNG oder WebP statt „SVG or PNG“ (die EmDash-Mediathek nimmt kein SVG an).
+
 ## 0.2.0 (2026-12-14)
 
 Erste Fassung als eigenes Paket. Vorher als Kopie unter `src/plugins/design-system` in `emdash-starter`,
