@@ -1,6 +1,6 @@
 {
   "name": "emdash-design-system",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Design System für EmDash: Farben, selbst gehostete Schriften, fließende Schriftgrößen und Abstände, Buttons, Links, Rundungen und Logo-Varianten – mit Live-Vorschau, CoreFramework-Import und serverseitig lesbaren Token-Werten.",
   "type": "module",
   "main": "src/index.ts",

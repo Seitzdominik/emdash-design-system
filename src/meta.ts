@@ -3,7 +3,7 @@
  * Einstellungen (EmDash speichert ctx.kv in der Tabelle `options` unter `plugin:<id>:<key>`).
  */
 export const PLUGIN_ID = "design-system";
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 /** Erhöhen, wenn sich der CSS-Generator ändert → Cache wird beim nächsten Seitenaufruf neu erzeugt. */
 export const GENERATOR_VERSION = 2;

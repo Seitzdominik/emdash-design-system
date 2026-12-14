@@ -17,7 +17,7 @@ Admin-Oberfläche auf Englisch, Dokumentation auf Deutsch.
 ## Einbau
 
 ```bash
-npm install github:Seitzdominik/emdash-design-system#v0.2.0
+npm install github:Seitzdominik/emdash-design-system#v0.2.1
 ```
 
 ```js

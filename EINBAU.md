@@ -6,7 +6,7 @@ schon eingebaut.
 ## 1. Paket installieren
 
 ```bash
-npm install github:Seitzdominik/emdash-design-system#v0.2.0
+npm install github:Seitzdominik/emdash-design-system#v0.2.1
 ```
 
 `package.json` und `package-lock.json` committen, Cloudflare baut mit genau diesem Stand.
