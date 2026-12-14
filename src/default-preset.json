@@ -1,0 +1,269 @@
+{
+	"format": "emdash-design-system",
+	"version": 1,
+	"name": "EmDash template (default)",
+	"exportedAt": "2026-12-04T00:00:00.000Z",
+	"config": {
+		"schemaVersion": 1,
+		"variablePrefix": "",
+		"colorMode": "both",
+		"colors": [
+			{
+				"id": "primary",
+				"label": "Primary",
+				"slug": "primary",
+				"group": "brand",
+				"light": "#171717",
+				"dark": "#fafafa",
+				"shades": 4,
+				"tints": 4,
+				"transparencies": true,
+				"description": "Buttons, links, focus (template: --color-brand)"
+			},
+			{
+				"id": "secondary",
+				"label": "Secondary",
+				"slug": "secondary",
+				"group": "brand",
+				"light": "#0f766e",
+				"dark": "#2dd4bf",
+				"shades": 4,
+				"tints": 4,
+				"transparencies": true
+			},
+			{
+				"id": "tertiary",
+				"label": "Tertiary",
+				"slug": "tertiary",
+				"group": "brand",
+				"light": "#6d28d9",
+				"dark": "#a78bfa",
+				"shades": 4,
+				"tints": 4,
+				"transparencies": true
+			},
+			{
+				"id": "text",
+				"label": "Text",
+				"slug": "text",
+				"group": "neutral",
+				"light": "#171717",
+				"dark": "#ededed",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "text-secondary",
+				"label": "Secondary text",
+				"slug": "text-secondary",
+				"group": "neutral",
+				"light": "#525252",
+				"dark": "#a3a3a3",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "background",
+				"label": "Background",
+				"slug": "background",
+				"group": "neutral",
+				"light": "#fafafa",
+				"dark": "#0a0a0a",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false,
+				"description": "Page background"
+			},
+			{
+				"id": "surface",
+				"label": "Surface",
+				"slug": "surface",
+				"group": "neutral",
+				"light": "#ffffff",
+				"dark": "#141414",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false,
+				"description": "Cards, inputs, menus"
+			},
+			{
+				"id": "border",
+				"label": "Border",
+				"slug": "border",
+				"group": "neutral",
+				"light": "#e5e5e5",
+				"dark": "#262626",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "success",
+				"label": "Success",
+				"slug": "success",
+				"group": "status",
+				"light": "#15803d",
+				"dark": "#4ade80",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "warning",
+				"label": "Warning",
+				"slug": "warning",
+				"group": "status",
+				"light": "#b45309",
+				"dark": "#fbbf24",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "error",
+				"label": "Error",
+				"slug": "error",
+				"group": "status",
+				"light": "#b91c1c",
+				"dark": "#f87171",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			},
+			{
+				"id": "info",
+				"label": "Info",
+				"slug": "info",
+				"group": "status",
+				"light": "#1d4ed8",
+				"dark": "#60a5fa",
+				"shades": 0,
+				"tints": 0,
+				"transparencies": false
+			}
+		],
+		"roles": {
+			"brand": "primary",
+			"text": "text",
+			"textSecondary": "text-secondary",
+			"muted": null,
+			"background": "background",
+			"surface": "surface",
+			"border": "border"
+		},
+		"typography": {
+			"heading": {
+				"source": "template",
+				"family": "Inter",
+				"weights": [
+					600
+				],
+				"italic": false,
+				"fallback": "sans"
+			},
+			"body": {
+				"source": "template",
+				"family": "Inter",
+				"weights": [
+					400,
+					500,
+					600,
+					700
+				],
+				"italic": false,
+				"fallback": "sans"
+			},
+			"headingWeight": 600,
+			"displayWeight": 600,
+			"scale": {
+				"minViewport": 320,
+				"maxViewport": 1400,
+				"minBase": 16,
+				"maxBase": 18,
+				"minRatio": 1.125,
+				"maxRatio": 1.25,
+				"stepsBelow": 2,
+				"stepsAbove": 5,
+				"fixSmallSteps": false
+			},
+			"applyToTemplate": false,
+			"headingMap": {
+				"h1": "4xl",
+				"h2": "3xl",
+				"h3": "2xl",
+				"h4": "xl",
+				"h5": "l",
+				"h6": "m"
+			},
+			"lineHeightHeading": 1.1,
+			"lineHeightBody": 1.5,
+			"letterSpacingHeading": -0.02
+		},
+		"spacing": {
+			"scale": {
+				"minViewport": 320,
+				"maxViewport": 1400,
+				"minBase": 16,
+				"maxBase": 20,
+				"minRatio": 1.25,
+				"maxRatio": 1.333,
+				"stepsBelow": 5,
+				"stepsAbove": 5,
+				"fixSmallSteps": false
+			},
+			"pairs": [
+				[
+					"s",
+					"m"
+				],
+				[
+					"m",
+					"l"
+				],
+				[
+					"l",
+					"xl"
+				],
+				[
+					"xl",
+					"2xl"
+				]
+			],
+			"applyToTemplate": false,
+			"sectionSpace": "xl-2xl",
+			"containerWidth": 1200,
+			"pagePadding": "m"
+		},
+		"buttons": {
+			"radius": "pill",
+			"paddingY": 8,
+			"paddingX": 20,
+			"fontWeight": 500,
+			"uppercase": false,
+			"letterSpacing": 0,
+			"primaryStyle": "filled",
+			"secondaryStyle": "outline",
+			"hover": "color"
+		},
+		"links": {
+			"color": "text",
+			"hoverColor": "text",
+			"underline": "always",
+			"thickness": 1,
+			"offset": 0.2
+		},
+		"radii": {
+			"image": "md",
+			"card": "lg"
+		},
+		"output": {
+			"utilityClasses": false,
+			"formStyles": false
+		},
+		"meta": {
+			"updatedAt": "1970-01-01T00:00:00.000Z"
+		}
+	}
+}

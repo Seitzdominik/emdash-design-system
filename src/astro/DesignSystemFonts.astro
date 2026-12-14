@@ -1,0 +1,23 @@
+---
+/**
+ * Ersetzt in Base.astro die beiden <Font>-Zeilen der Vorlage (einzige Änderung an Base.astro).
+ *
+ * Ohne Design-System-Einstellungen bzw. solange die Vorlagen-Schrift (Inter) für den
+ * Fließtext gewählt ist, ist die Ausgabe identisch mit der Vorlage. Ist eine andere
+ * Fließtext-Schrift gewählt, entfällt nur der Inter-Preload: Die @font-face-Regeln bleiben,
+ * werden aber nicht mehr verwendet – der Browser lädt Inter dann gar nicht.
+ */
+import { Font } from "astro:assets";
+import { getPluginSetting } from "emdash";
+import { PLUGIN_ID } from "../meta";
+
+let preloadBody = true;
+try {
+	preloadBody = (await getPluginSetting<boolean>(PLUGIN_ID, "templateBodyFont")) !== false;
+} catch {
+	preloadBody = true;
+}
+---
+
+<Font cssVariable="--font-body" preload={preloadBody} />
+<Font cssVariable="--font-mono" />
