@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Neuer Wert `--surface-padding` in `tokens.css` für den Innenabstand von Text-Cards und Panels (Shop, Kurse): 24 px (`--spacing-6`), unter 640 px 20 px (`--spacing-5`). Folgt der Einstellung „Abstände auf die Vorlage anwenden“, weil er auf `--spacing-6`/`--spacing-5` verweist. `--card-padding` (6 px) bleibt der Rand zwischen Card und Bild. Websites übernehmen den Wert in ihre `src/styles/tokens.css`.
+- GitHub-Action „Prüfung“ (Typprüfung und Tests bei jedem Push).
+
 ## 0.2.1 (2026-12-14)
 
 - Hilfetexte im Bereich *Logos*: PNG oder WebP statt „SVG or PNG“ (die EmDash-Mediathek nimmt kein SVG an).

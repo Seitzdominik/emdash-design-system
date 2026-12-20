@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, onColor } from "../contrast";
 import { createDefaultConfig } from "../defaults";
@@ -193,6 +195,16 @@ describe("Buttons, Links, Rundungen", () => {
 		const { css } = generateCss(cfg((c) => ((c.radii.image = 0), (c.radii.card = "concentric"))), { fonts });
 		expect(css).toContain("--radius-lg:0px");
 		expect(css).toContain("--radius-xl:calc(var(--radius-lg) + var(--card-padding))");
+	});
+
+	it("--surface-padding folgt den Vorlagen-Abständen (24 px, unter 640 px 20 px)", () => {
+		const tokens = readFileSync(fileURLToPath(new URL("../../admin/template/tokens.css", import.meta.url)), "utf8");
+		expect(tokens).toContain("--surface-padding: var(--spacing-6);");
+		expect(tokens).toMatch(/@media \(max-width: 639\.98px\) \{\s*:root \{\s*--surface-padding: var\(--spacing-5\);/);
+		expect(tokens).toContain("--card-padding: 6px;");
+		const { css } = generateCss(cfg((c) => (c.spacing.applyToTemplate = true)), { fonts });
+		expect(css).toMatch(/--spacing-6:var\(--space-[0-9]*x?[sml]\)/);
+		expect(css).toMatch(/--spacing-5:var\(--space-[0-9]*x?[sml]\)/);
 	});
 });
 
