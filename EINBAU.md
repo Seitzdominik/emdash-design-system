@@ -71,14 +71,15 @@ Einrichten:
    diesen Schritt sieht die KI die Werkzeuge nicht.
 2. Die KI mit `https://DEINE-SEITE/_emdash/api/mcp` verbinden, mit dem Konto einer Administratorin oder eines
    Administrators. Als Recht genügt `mcp:tools:design-system`.
-3. **Ein Token für die KI nie mit dem Recht `admin` anlegen.** Damit lassen sich auch Admin-Routen direkt aufrufen.
-   Dieses Plugin lehnt das bei allen ändernden Routen ab, andere Plugins tun das vielleicht nicht.
+3. **Feste Regel: Der Zugang der KI bekommt nie `admin` und nie `settings:manage`.** Das gilt für Tokens und für
+   Verbindungen mit Anmeldung.
+   - Mit `admin` lassen sich auch Admin-Routen direkt aufrufen. Dieses Plugin lehnt das bei allen ändernden Routen ab,
+     andere Plugins tun das vielleicht nicht.
+   - Mit `settings:manage` kann die KI das Hauptlogo sofort tauschen, über das EmDash-eigene Werkzeug
+     `settings_update`. Logos stehen auf „Nie“, und dieses Plugin kann den Weg nicht sperren.
 
 Nach einem Update mit geänderten Werkzeugen ist der Zugriff aus, bis ihn jemand an derselben Stelle neu bestätigt.
 Das steht dann im CHANGELOG. Einen offenen Vorschlag löscht das nicht.
-
-Das Hauptlogo liegt in den EmDash-Einstellungen. Eine KI mit dem Recht, Website-Einstellungen zu ändern, kann es über das
-EmDash-eigene Werkzeug `settings_update` tauschen. Wer das nicht möchte, gibt ihr dieses Recht nicht.
 
 ## 6. Für andere Plugins und Vorlagen
 
