@@ -1,0 +1,38 @@
+# Wöchentliche Updates für npm und die GitHub Actions (per SHA gepinnt), je Bereich höchstens ein Pull Request.
+# PRs laufen durch die Action „Prüfung“. Nicht hier:
+# - emdash und @emdash-cms/*: Umstellung nur abgestimmt über alle Pakete
+# - Major-Sprünge (z. B. TypeScript): nur bewusst
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "deps"
+    ignore:
+      - dependency-name: "emdash"
+      - dependency-name: "@emdash-cms/*"
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      kleine-updates:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: "ci"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      actions:
+        patterns: ["*"]
