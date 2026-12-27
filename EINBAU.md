@@ -6,7 +6,7 @@ schon eingebaut.
 ## 1. Paket installieren
 
 ```bash
-npm install github:Seitzdominik/emdash-design-system#v0.2.1
+npm install github:Seitzdominik/emdash-design-system#v0.3.0
 ```
 
 `package.json` und `package-lock.json` committen, Cloudflare baut mit genau diesem Stand.
@@ -53,7 +53,34 @@ Sonst nichts: Das CSS kommt über den Hook `page:fragments` als `<style id="desi
 *Logos* speichert beim Auswählen: Die Bilder müssen vorher in der Mediathek liegen (SVG lädt die EmDash-Mediathek
 nicht hoch, also PNG oder WebP nehmen).
 
-## 5. Für andere Plugins und Vorlagen
+## 5. KI-Zugriff (MCP)
+
+Eine KI kann das Design lesen und einen Vorschlag speichern. Sie ändert die Website nie selbst.
+
+| Stufe | Was | Wie |
+| --- | --- | --- |
+| Direkt | Farben, Schriften, Größen, Abstände, Logos lesen | `design-system__get` |
+| Direkt | Kontrast prüfen, auch für einen Entwurf | `design-system__check` |
+| Direkt | einen Vorschlag speichern (höchstens einer, ohne Wirkung auf die Website) | `design-system__propose` |
+| Mit Klick | Vorschlag übernehmen oder verwerfen | Karte „AI suggestion“ auf der Seite *Design System* |
+| Nie | Logos und Schriftdateien hochladen, ändern, löschen; Einstellungen zurücksetzen | nur von Hand im Admin |
+
+Einrichten:
+
+1. Im Admin unter *Plugins* (Plugin-Verwaltung) *Design System* aufklappen und **Agent access** einschalten. Ohne
+   diesen Schritt sieht die KI die Werkzeuge nicht.
+2. Die KI mit `https://DEINE-SEITE/_emdash/api/mcp` verbinden, mit dem Konto einer Administratorin oder eines
+   Administrators. Als Recht genügt `mcp:tools:design-system`.
+3. **Ein Token für die KI nie mit dem Recht `admin` anlegen.** Damit lassen sich auch Admin-Routen direkt aufrufen.
+   Dieses Plugin lehnt das bei allen ändernden Routen ab, andere Plugins tun das vielleicht nicht.
+
+Nach einem Update mit geänderten Werkzeugen ist der Zugriff aus, bis ihn jemand an derselben Stelle neu bestätigt.
+Das steht dann im CHANGELOG. Einen offenen Vorschlag löscht das nicht.
+
+Das Hauptlogo liegt in den EmDash-Einstellungen. Eine KI mit dem Recht, Website-Einstellungen zu ändern, kann es über das
+EmDash-eigene Werkzeug `settings_update` tauschen. Wer das nicht möchte, gibt ihr dieses Recht nicht.
+
+## 6. Für andere Plugins und Vorlagen
 
 Andere Plugins im selben Worker (etwa `emdash-commerce` für Rechnungen und E-Mails) lesen die Werte über
 `emdash-design-system/server`. Das braucht kein Astro und funktioniert in Plugin-Routen, Hooks, Webhooks,

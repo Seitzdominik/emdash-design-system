@@ -87,12 +87,16 @@ const TEMPLATE_FONTS: FontChoice[] = [
 
 const stop = (e: React.MouseEvent) => e.preventDefault();
 
-/** Schriften und Vorschau-CSS – auf Seitenebene eingebunden, damit auch die Schriftproben im Editor wirken. */
-export function PreviewStyles(props: { config: DesignSystemConfig; generated: GeneratedCss | null; fonts: FontAssets }) {
-	const { config, fonts } = props;
+/**
+ * Schriften und Vorschau-CSS – auf Seitenebene eingebunden, damit auch die Schriftproben im Editor wirken.
+ * `draft` ist der Entwurf im Editor, `config` das, was die Vorschau zeigt (Entwurf oder Vorschlag der KI).
+ */
+export function PreviewStyles(props: { draft: DesignSystemConfig; config: DesignSystemConfig; generated: GeneratedCss | null; fonts: FontAssets }) {
+	const { fonts } = props;
+	const [a, b] = [props.draft.typography, props.config.typography];
 	const faces = React.useMemo(
-		() => fontFaces([...TEMPLATE_FONTS, config.typography.body, config.typography.heading], fonts),
-		[config.typography.body, config.typography.heading, fonts],
+		() => fontFaces([...TEMPLATE_FONTS, a.body, a.heading, b.body, b.heading], fonts),
+		[a.body, a.heading, b.body, b.heading, fonts],
 	);
 	return (
 		<>

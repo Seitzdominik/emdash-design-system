@@ -9,6 +9,7 @@ ohne CSS anzufassen. Ausgabe als CSS-Variablen über den Tokens der Blog-Vorlage
 - **Fließende Schriftgrößen und Abstände** (CoreFramework-Engine), Buttons, Formulare, Links, Rundungen
 - **Logo-Varianten** für dunkle Hintergründe und für Druck/Rechnung (Verweise auf die Mediathek)
 - **Live-Vorschau** im Admin, Import/Export als JSON und CoreFramework-`.core`
+- **KI-Zugriff (MCP):** lesen, Kontrast prüfen, einen Vorschlag speichern. Übernommen wird er nur per Klick im Admin
 - **Serverseitig lesbare Werte** für PDF-Rechnungen und E-Mails: `readDesignTokens()`, `getLogo()`
 - Ohne gespeicherte Einstellungen sieht die Website exakt aus wie die Vorlage
 
@@ -17,7 +18,7 @@ Admin-Oberfläche auf Englisch, Dokumentation auf Deutsch.
 ## Einbau
 
 ```bash
-npm install github:Seitzdominik/emdash-design-system#v0.2.1
+npm install github:Seitzdominik/emdash-design-system#v0.3.0
 ```
 
 ```js
@@ -26,7 +27,7 @@ import { designSystem } from "emdash-design-system";
 emdash({ plugins: [designSystem()] });
 ```
 
-Base.astro, Zugriff aus anderen Plugins und Umstieg von der Kopie unter `src/plugins/design-system`: siehe
+Base.astro, KI-Zugriff, Zugriff aus anderen Plugins und Umstieg von der Kopie unter `src/plugins/design-system`: siehe
 [EINBAU.md](EINBAU.md).
 
 ## Aufbau
@@ -40,10 +41,10 @@ Base.astro, Zugriff aus anderen Plugins und Umstieg von der Kopie unter `src/plu
 | `emdash-design-system/server` | `readDesignTokens()`, `getLogo()`, `getLogos()`, `fontFaceCss()` ohne Astro |
 
 Fähigkeit: `hooks.page-fragments:register`. Kein Schreibzugriff auf Inhalte. Alle Routen außer der
-Schriftauslieferung verlangen `plugins:manage` (Administratoren).
+Schriftauslieferung verlangen `plugins:manage` (Administratoren). Routen, die etwas ändern, lehnen Aufrufe mit Token ab.
 
 Gespeichert wird in `ctx.kv` (Tabelle `options`, Präfix `plugin:design-system:`): `config`, `cache:css`,
-`fonts:index`, `logos`. Hochgeladene Schriften liegen im R2-Bucket `MEDIA` unter `design-system/fonts/`.
+`fonts:index`, `logos`, `proposal`. Hochgeladene Schriften liegen im R2-Bucket `MEDIA` unter `design-system/fonts/`.
 
 ## Entwicklung
 

@@ -14,6 +14,7 @@ import { download, Field, More, Section, Segmented, Toggle } from "./fields";
 import { Preview, PreviewStyles } from "./preview";
 import { ADMIN_CSS } from "./styles";
 import { LogosTab } from "./logos";
+import { ProposalCard } from "./proposal";
 import { ButtonsTab, ColorsTab, FontsTab, LinksTab, RadiiTab, SpacingTab, TypeTab, type Update } from "./tabs";
 
 const API = "/_emdash/api/plugins/design-system";
@@ -107,8 +108,20 @@ function DesignSystemPage() {
 			/* egal */
 		}
 	};
+	const previewSuggestion = React.useCallback((config: DesignSystemConfig | null) => {
+		setSuggested(config);
+		// Nur öffnen, nicht als Vorliebe merken
+		if (config) setShowPreview(true);
+	}, []);
 	const [busy, setBusy] = React.useState(false);
 	const [message, setMessage] = React.useState<{ kind: "ok" | "error" | "warn"; text: string; list?: string[] } | null>(null);
+	/** Vorschlag der KI in der Live-Vorschau (statt des Entwurfs) */
+	const [suggested, setSuggested] = React.useState<DesignSystemConfig | null>(null);
+	const previewRef = React.useRef<HTMLElement>(null);
+	// Auf schmalen Bildschirmen liegt die Vorschau unter dem Editor: hinspringen (sonst ist sie schon sichtbar)
+	React.useEffect(() => {
+		if (suggested) previewRef.current?.scrollIntoView({ block: "nearest" });
+	}, [suggested]);
 	const lastGood = React.useRef<GeneratedCss | null>(null);
 
 	const reload = React.useCallback(async () => {
@@ -146,6 +159,15 @@ function DesignSystemPage() {
 		}
 		return lastGood.current;
 	}, [validation, fonts]);
+
+	const suggestedCss = React.useMemo(() => {
+		if (!suggested) return null;
+		try {
+			return generateCss(suggested, { fonts, scope: ".ds-preview" });
+		} catch {
+			return null;
+		}
+	}, [suggested, fonts]);
 
 	const dirty = !!draft && !!saved && cfgKey(draft) !== cfgKey(saved.config);
 	React.useEffect(() => {
@@ -250,7 +272,9 @@ function DesignSystemPage() {
 	const failing = generated?.contrast.filter((c) => !c.ok).length ?? 0;
 	const tabProps = { config: draft, update, issues, generated, fonts };
 	const current = TABS.find((t) => t.id === tab)!;
-	const previewMode = draft.colorMode === "both" ? mode : draft.colorMode;
+	const previewConfig = suggested ?? (validation?.ok ? validation.config : draft);
+	const previewCss = suggested ? suggestedCss : generated;
+	const previewMode = previewConfig.colorMode === "both" ? mode : previewConfig.colorMode;
 	const navButton = (t: (typeof TABS)[number]) => {
 		const n = issueCount(t.id) || (t.id === "farben" && failing ? failing : 0);
 		return (
@@ -267,7 +291,7 @@ function DesignSystemPage() {
 	return (
 		<div className="dsa">
 			<style>{ADMIN_CSS}</style>
-			<PreviewStyles config={validation?.ok ? validation.config : draft} generated={generated} fonts={fonts} />
+			<PreviewStyles draft={draft} config={previewConfig} generated={previewCss} fonts={fonts} />
 			<header className="dsa-head">
 				<div>
 					<h2>Design System</h2>
@@ -293,6 +317,17 @@ function DesignSystemPage() {
 					{TABS.filter((t) => "bottom" in t).map(navButton)}
 				</nav>
 				<main className="dsa-main">
+					<ProposalCard
+						revision={saved.revision}
+						dirty={dirty}
+						previewing={suggested !== null}
+						onPreview={previewSuggestion}
+						onApplied={async () => {
+							setSuggested(null);
+							await reload();
+							setMessage({ kind: "ok", text: "Suggestion applied – your website is updated." });
+						}}
+					/>
 					<div className="dsa-pagehead">
 						<h2>{current.label}</h2>
 						<p>{current.intro}</p>
@@ -333,10 +368,10 @@ function DesignSystemPage() {
 					{tab === "einstellungen" ? <SettingsTab config={draft} generated={generated} update={update} /> : null}
 				</main>
 				{showPreview ? (
-					<aside className="dsa-side" aria-label="Preview">
+					<aside ref={previewRef} className="dsa-side" aria-label="Preview">
 						<div className="dsa-preview-wrap">
 							<div className="dsa-preview-bar">
-								<strong>Preview</strong>
+								<strong>{suggested ? "Preview of the AI suggestion" : "Preview"}</strong>
 								<div className="dsa-actions" style={{ gap: 6 }}>
 									<Segmented
 										label="Screen"
@@ -348,7 +383,7 @@ function DesignSystemPage() {
 										]}
 										onChange={setViewport}
 									/>
-									{draft.colorMode === "both" ? (
+									{previewConfig.colorMode === "both" ? (
 										<Segmented
 											label="Color scheme"
 											value={mode}
@@ -363,8 +398,8 @@ function DesignSystemPage() {
 							</div>
 							<div className="dsa-preview-scroll">
 								<Preview
-									config={validation?.ok ? validation.config : draft}
-									generated={generated}
+									config={previewConfig}
+									generated={previewCss}
 									fonts={fonts}
 									mode={previewMode}
 									width={viewport === "tablet" ? 768 : viewport === "mobile" ? 390 : null}

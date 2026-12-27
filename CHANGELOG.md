@@ -1,8 +1,28 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.3.0 (2026-12-27)
+
+**Neu: KI-Zugriff (MCP).** Eine KI kann das Design lesen, den Kontrast prüfen und einen Vorschlag speichern. Die
+Website ändert sich erst, wenn jemand im Admin auf „Apply“ klickt.
+
+- Drei Werkzeuge: `design-system__get`, `design-system__check`, `design-system__propose`. Einrichtung und Rechte
+  siehe EINBAU, Abschnitt „KI-Zugriff“. **Nach dem Update sind die Werkzeuge aus**, bis jemand sie im Admin in der
+  Plugin-Verwaltung mit „Agent access“ einschaltet. Ändert eine spätere Version die Werkzeuge, muss der Zugriff dort neu bestätigt werden.
+- Karte „AI suggestion“ oben auf der Seite *Design System*: Begründung, alle Unterschiede (bisher → neu),
+  Kontrastwarnungen, Live-Vorschau, „Apply“ und „Discard“. Höchstens ein Vorschlag, ein neuer ersetzt den alten.
+  Wurden die Einstellungen inzwischen geändert, sagt die Karte das und markiert betroffene Werte; übernommen wird nur,
+  was in der Liste steht.
+- Nicht über die KI möglich: Logos und Schriftdateien hochladen, ändern oder löschen, Einstellungen zurücksetzen,
+  Farben löschen, Variablennamen und Präfix ändern.
+- Alle Routen, die etwas ändern (`config/save`, `config/reset`, `logos/save`, `fonts/upload`, `fonts/delete`,
+  `proposal/apply`, `proposal/discard`), lehnen Aufrufe mit Token ab (403 `ADMIN_ONLY`). Der Admin im Browser ist nicht
+  betroffen. Eigene Skripte, die diese Routen mit einem Token aufrufen, gehen nicht mehr.
+
+**Außerdem**
 
 - Neuer Wert `--surface-padding` in `tokens.css` für den Innenabstand von Text-Cards und Panels (Shop, Kurse): 24 px (`--spacing-6`), unter 640 px 20 px (`--spacing-5`). Folgt der Einstellung „Abstände auf die Vorlage anwenden“, weil er auf `--spacing-6`/`--spacing-5` verweist. `--card-padding` (6 px) bleibt der Rand zwischen Card und Bild. Websites übernehmen den Wert in ihre `src/styles/tokens.css`.
+- Schmale Fenster und Handy: Die Navigation des Design Systems steht wieder in Zeilen über dem Inhalt statt als lange
+  Liste.
 - GitHub-Action „Prüfung“ (Typprüfung und Tests bei jedem Push).
 
 ## 0.2.1 (2026-12-14)

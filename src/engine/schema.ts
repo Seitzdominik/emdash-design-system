@@ -56,22 +56,23 @@ export const fontChoiceSchema = z.object({
 	fallback: z.enum(["sans", "serif", "mono"]),
 });
 
-export const fluidScaleSchema = z
-	.object({
-		minViewport: z.number().int().min(240).max(1200),
-		maxViewport: z.number().int().min(600).max(2560),
-		minBase: z.number().min(4).max(64),
-		maxBase: z.number().min(4).max(96),
-		minRatio: z.number().min(1).max(2),
-		maxRatio: z.number().min(1).max(2),
-		stepsBelow: z.number().int().min(0).max(6),
-		stepsAbove: z.number().int().min(0).max(8),
-		fixSmallSteps: z.boolean(),
-	})
-	.refine((s) => s.maxViewport > s.minViewport, {
-		message: "Max viewport must be greater than min",
-		path: ["maxViewport"],
-	});
+/** Felder ohne die übergreifende Prüfung (Zod erlaubt .partial() nur ohne refine; gebraucht für Vorschläge der KI). */
+export const fluidScaleFields = z.object({
+	minViewport: z.number().int().min(240).max(1200),
+	maxViewport: z.number().int().min(600).max(2560),
+	minBase: z.number().min(4).max(64),
+	maxBase: z.number().min(4).max(96),
+	minRatio: z.number().min(1).max(2),
+	maxRatio: z.number().min(1).max(2),
+	stepsBelow: z.number().int().min(0).max(6),
+	stepsAbove: z.number().int().min(0).max(8),
+	fixSmallSteps: z.boolean(),
+});
+
+export const fluidScaleSchema = fluidScaleFields.refine((s) => s.maxViewport > s.minViewport, {
+	message: "Max viewport must be greater than min",
+	path: ["maxViewport"],
+});
 
 const lengthOrStep = z.union([step, z.number().min(0).max(200)]);
 const radiusPreset = z.union([z.enum(["none", "sm", "md", "lg"]), z.number().min(0).max(200)]);

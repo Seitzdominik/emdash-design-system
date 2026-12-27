@@ -3,7 +3,7 @@
  * Einstellungen (EmDash speichert ctx.kv in der Tabelle `options` unter `plugin:<id>:<key>`).
  */
 export const PLUGIN_ID = "design-system";
-export const VERSION = "0.2.1";
+export const VERSION = "0.3.0";
 
 /** Erhöhen, wenn sich der CSS-Generator ändert → Cache wird beim nächsten Seitenaufruf neu erzeugt. */
 export const GENERATOR_VERSION = 2;
@@ -17,6 +17,8 @@ export const KV_KEYS = {
 	fonts: "fonts:index",
 	/** Logo-Varianten (LogoSettings), seit 0.2.0 */
 	logos: "logos",
+	/** Vorschlag der KI (StoredProposal, höchstens einer), seit 0.3.0. Wirkt nicht auf die Website. */
+	proposal: "proposal",
 } as const;
 
 /** Vollständiger Name in der Tabelle `options` (für Lesezugriffe ohne Plugin-Kontext). */

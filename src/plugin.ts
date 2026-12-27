@@ -5,16 +5,15 @@
  * - fertig generiertes CSS in ctx.kv ("cache:css") → pro Seitenaufruf ein Lesezugriff
  * - Ausgabe über page:fragments als <style id="design-system"> im <head>
  * - ohne gespeicherte Einstellungen wird nichts ausgegeben (Seite exakt wie bisher)
+ * - KI-Zugriff (mcp.ts): lesen, Kontrast prüfen, einen Vorschlag speichern; übernehmen nur per Klick im Admin
  * - Logo-Varianten (dunkel, Druck) als Verweise auf Mediendateien in ctx.kv ("logos")
  */
 import { env } from "cloudflare:workers";
 import { definePlugin, pluginResponse } from "emdash";
-import type { PluginContext, ResolvedPlugin } from "emdash";
+import type { ResolvedPlugin } from "emdash";
 import { createDefaultConfig } from "./engine/defaults";
 import type { UploadedFont } from "./engine/fonts";
-import { generateCss } from "./engine/generate-css";
 import { logoSettingsSchema, parseLogos } from "./engine/logos";
-import { validateConfig, type DesignSystemConfig } from "./engine/schema";
 import { fontAssets } from "./fonts/catalog";
 import {
 	FONT_ID_RE,
@@ -25,17 +24,14 @@ import {
 	uploadMetaSchema,
 	validateWoff2,
 } from "./fonts/upload";
+import { MCP_TOOLS } from "./mcp";
 import { CAPABILITIES, GENERATOR_VERSION, KV_KEYS, PLUGIN_ID, VERSION } from "./meta";
+import { applyProposal, checkDesign, discardProposal, proposalView, readDesign, saveProposal } from "./proposals";
 import { getLogos } from "./server";
+import { loadConfig, loadUploads, rebuildCache, storeConfig, type CachedCss } from "./store";
+import { adminOnly } from "./token-guard";
 
 const ADMIN = "plugins:manage";
-
-interface CachedCss {
-	generator: number;
-	css: string;
-	preloadUrl: string | null;
-	updatedAt: string;
-}
 
 type R2Like = {
 	put(key: string, value: Uint8Array, opts?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
@@ -47,39 +43,6 @@ function bucket(): R2Like {
 	const b = (env as unknown as { MEDIA?: R2Like }).MEDIA;
 	if (!b) throw new Error("R2 binding MEDIA is missing (wrangler.jsonc)");
 	return b;
-}
-
-async function loadUploads(ctx: PluginContext): Promise<UploadedFont[]> {
-	return (await ctx.kv.get<UploadedFont[]>(KV_KEYS.fonts)) ?? [];
-}
-
-async function loadConfig(ctx: PluginContext): Promise<{ config: DesignSystemConfig; revision: string } | null> {
-	const stored = await ctx.kv.getVersioned<unknown>(KV_KEYS.config);
-	if (!stored) return null;
-	const result = validateConfig(stored.value);
-	if (!result.ok) {
-		ctx.log.warn("Stored design system configuration is invalid", { issues: result.issues.slice(0, 5) });
-		return null;
-	}
-	return { config: result.config, revision: stored.revision };
-}
-
-function buildCache(config: DesignSystemConfig, uploads: UploadedFont[]): CachedCss {
-	const generated = generateCss(config, { fonts: fontAssets(uploads) });
-	return {
-		generator: GENERATOR_VERSION,
-		css: generated.css,
-		preloadUrl: generated.preloadUrl,
-		updatedAt: new Date().toISOString(),
-	};
-}
-
-async function rebuildCache(ctx: PluginContext, config: DesignSystemConfig, prebuilt?: CachedCss): Promise<CachedCss> {
-	const cached = prebuilt ?? buildCache(config, await loadUploads(ctx));
-	await ctx.kv.set(KV_KEYS.css, cached);
-	// Für DesignSystemFonts.astro: Inter-Preload der Vorlage nur, wenn die Vorlagen-Schrift aktiv ist.
-	await ctx.settings.set("templateBodyFont", config.typography.body.source === "template");
-	return cached;
 }
 
 const SAFE_ATTR_URL = /^\/[A-Za-z0-9_\-./?=&%@]+$/;
@@ -137,30 +100,9 @@ export function createPlugin(): ResolvedPlugin {
 				permission: ADMIN,
 				methods: ["POST"],
 				handler: async (ctx) => {
+					adminOnly(ctx.request);
 					const input = ctx.input as { config?: unknown; revision?: string | null } | null;
-					const result = validateConfig(input?.config);
-					if (!result.ok) return { ok: false, error: "INVALID", issues: result.issues };
-					const config = { ...result.config, meta: { ...result.config.meta, updatedAt: new Date().toISOString() } };
-					// Upload-Schriften müssen existieren
-					const uploads = await loadUploads(ctx);
-					for (const role of ["heading", "body"] as const) {
-						const f = config.typography[role];
-						if (f.source === "upload" && !uploads.some((u) => u.family === f.family)) {
-							return { ok: false, error: "INVALID", issues: [{ path: `typography.${role}`, message: `Font "${f.family}" is not uploaded` }] };
-						}
-					}
-					// CSS zuerst erzeugen: schlägt das fehl, wird nichts gespeichert.
-					let prebuilt: CachedCss;
-					try {
-						prebuilt = buildCache(config, uploads);
-					} catch (err) {
-						ctx.log.error("CSS generation failed", { error: String(err) });
-						return { ok: false, error: "INVALID", issues: [{ path: "", message: "Could not generate safe CSS from these settings." }] };
-					}
-					const write = await ctx.kv.compareAndSet(KV_KEYS.config, input?.revision ?? null, config);
-					if (!write.applied) return { ok: false, error: "CONFLICT" };
-					await rebuildCache(ctx, config, prebuilt);
-					return { ok: true, revision: write.revision, config };
+					return storeConfig(ctx, input?.config, input?.revision ?? null);
 				},
 			},
 
@@ -169,6 +111,7 @@ export function createPlugin(): ResolvedPlugin {
 				permission: ADMIN,
 				methods: ["POST"],
 				handler: async (ctx) => {
+					adminOnly(ctx.request);
 					await ctx.kv.delete(KV_KEYS.config);
 					await ctx.kv.delete(KV_KEYS.css);
 					await ctx.settings.set("templateBodyFont", true);
@@ -190,6 +133,7 @@ export function createPlugin(): ResolvedPlugin {
 				permission: ADMIN,
 				methods: ["POST"],
 				handler: async (ctx) => {
+					adminOnly(ctx.request);
 					const input = ctx.input as { logos?: unknown; revision?: string | null } | null;
 					const parsed = logoSettingsSchema.safeParse(input?.logos);
 					if (!parsed.success) return { ok: false, error: "INVALID", message: parsed.error.issues[0]?.message ?? "Invalid input" };
@@ -199,12 +143,43 @@ export function createPlugin(): ResolvedPlugin {
 				},
 			},
 
+			/** Vorschlag der KI für die Admin-Karte: Unterschiede zum aktuellen Stand (null = keiner) */
+			"proposal/get": {
+				permission: ADMIN,
+				handler: proposalView,
+			},
+
+			/** Vorschlag übernehmen: erst dieser Klick ändert die Website. Nur im Admin, nie mit Token. */
+			"proposal/apply": {
+				permission: ADMIN,
+				methods: ["POST"],
+				handler: async (ctx) => {
+					adminOnly(ctx.request);
+					return applyProposal(ctx);
+				},
+			},
+
+			"proposal/discard": {
+				permission: ADMIN,
+				methods: ["POST"],
+				handler: async (ctx) => {
+					adminOnly(ctx.request);
+					return discardProposal(ctx);
+				},
+			},
+
+			/** KI-Werkzeuge (mcp.ts): lesen, prüfen, einen Vorschlag speichern. Keins davon ändert die Website. */
+			"mcp/get": { permission: ADMIN, methods: ["POST"], handler: readDesign },
+			"mcp/check": { permission: ADMIN, methods: ["POST"], handler: checkDesign },
+			"mcp/propose": { permission: ADMIN, methods: ["POST"], handler: saveProposal },
+
 			/** WOFF2 hochladen: Body = Datei-Bytes, Metadaten in der Query */
 			"fonts/upload": {
 				permission: ADMIN,
 				methods: ["POST"],
 				request: { body: "bytes", maxBytes: MAX_FONT_BYTES + 1024 },
 				handler: async (ctx) => {
+					adminOnly(ctx.request);
 					const meta = uploadMetaSchema.safeParse(queryParams(ctx.request));
 					if (!meta.success) return { ok: false, error: meta.error.issues[0]?.message ?? "Invalid input" };
 					const bytes = ctx.input as Uint8Array;
@@ -233,6 +208,7 @@ export function createPlugin(): ResolvedPlugin {
 				permission: ADMIN,
 				methods: ["POST"],
 				handler: async (ctx) => {
+					adminOnly(ctx.request);
 					const id = (ctx.input as { id?: string } | null)?.id ?? "";
 					if (!FONT_ID_RE.test(id)) return { ok: false, error: "Invalid ID" };
 					const uploads = await loadUploads(ctx);
@@ -274,6 +250,7 @@ export function createPlugin(): ResolvedPlugin {
 				},
 			},
 		},
+		mcp: { tools: { ...MCP_TOOLS } },
 		admin: {
 			pages: [{ path: "/", label: "Design System", icon: "palette" }],
 		},
